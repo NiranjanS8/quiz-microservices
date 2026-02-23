@@ -2,6 +2,8 @@ package com.example.question_serivce.service;
 
 import com.example.question_serivce.dao.QuestionDao;
 import com.example.question_serivce.model.Question;
+import com.example.question_serivce.model.QuestionWrapper;
+import com.example.question_serivce.model.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,5 +49,50 @@ public class QuestionService {
     public String deleteQuestionById(int id) {
         questionDao.deleteById(id);
         return "Question of ID: "+ id + " deleted";
+    }
+
+    public ResponseEntity<List<Integer>> getQuestionsForQuiz
+            (String categoryName, int numQuestions) {
+        List<Integer> questions = questionDao.findRandomQuestionByCategory(categoryName, numQuestions);
+
+        return new ResponseEntity<>(questions, HttpStatus.CREATED);
+    }
+
+    public ResponseEntity<List<QuestionWrapper>> getQuestionsFromId(List<Integer> questionIds) {
+
+        List<QuestionWrapper> wrappers = new ArrayList<>();
+        List<Question> questions = new ArrayList<>();
+
+        for (Integer id : questionIds){
+            questions.add(questionDao.findById(id).get());
+        }
+
+        for (Question question : questions){
+            QuestionWrapper wrapper = new QuestionWrapper();
+            wrapper.setId(question.getId());
+            wrapper.setQuestionTitle(question
+                    .getQuestionTitle());
+            wrapper.setOption1(question.getOption1());
+            wrapper.setOption2(question.getOption2());
+            wrapper.setOption3(question.getOption3());
+            wrapper.setOption4(question.getOption4());
+            wrappers.add(wrapper);
+        }
+
+        return new ResponseEntity<>(wrappers, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Integer> getScore(List<Response> responses) {
+        int right = 0;
+
+        for (Response response : responses) {
+            Question question = questionDao.findById(response.getId()).get();
+                if (question.getId().equals(response.getId())) {
+                    if (question.getRightAnswer().equals(response.getResponse())) {
+                        right++;
+                    }
+                }
+        }
+        return new ResponseEntity<>(right, HttpStatus.OK);
     }
 }

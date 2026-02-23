@@ -2,6 +2,8 @@ package com.example.question_serivce.controller;
 
 
 import com.example.question_serivce.model.Question;
+import com.example.question_serivce.model.QuestionWrapper;
+import com.example.question_serivce.model.Response;
 import com.example.question_serivce.service.QuestionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +41,20 @@ public class QuestionController {
     }
 
 
-    // generate
-    // getQestions (quizid)
-    // calculate score
+    @GetMapping("generate")
+    public ResponseEntity<List<Integer>> getQuestionsForQuiz
+            (@RequestParam String categoryName, @RequestParam int numQuestions){
+        return questionService.getQuestionsForQuiz(categoryName, numQuestions);
+    }
+
+
+    @PostMapping("getQuestions")
+    public ResponseEntity<List<QuestionWrapper>> getQuestionsFromId(@RequestBody List<Integer> questionIds){
+        return  questionService.getQuestionsFromId(questionIds);
+    }
+
+    @PostMapping("getScore")
+    public ResponseEntity<Integer> getScore(@RequestBody List<Response> responses){
+        return questionService.getScore(responses);
+    }
 }
