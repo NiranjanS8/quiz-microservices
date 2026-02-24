@@ -41,19 +41,19 @@ public class QuestionController {
     }
 
 
-    @GetMapping("generate")
+    @GetMapping("/generate")
     public ResponseEntity<List<Integer>> getQuestionsForQuiz
             (@RequestParam String categoryName, @RequestParam int numQuestions){
         return questionService.getQuestionsForQuiz(categoryName, numQuestions);
     }
 
 
-    @PostMapping("getQuestions")
+    @PostMapping("/getQuestions")
     public ResponseEntity<List<QuestionWrapper>> getQuestionsFromId(@RequestBody List<Integer> questionIds){
         return  questionService.getQuestionsFromId(questionIds);
     }
 
-    @PostMapping("getScore")
+    @PostMapping("/getScore")
     public ResponseEntity<Integer> getScore(@RequestBody List<Response> responses){
         return questionService.getScore(responses);
     }
